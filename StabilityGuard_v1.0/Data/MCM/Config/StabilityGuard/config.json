@@ -1,0 +1,53 @@
+{
+  "modName": "StabilityGuard",
+  "displayName": "Stability Guard",
+  "minMcmVersion": 2,
+  "content": [
+    { "type": "text", "text": "被动诊断工具。记录已知 F4SE 模块和进程内存；不会修改 Havok 或游戏对象。" },
+    { "type": "section", "text": "常规" },
+    {
+      "type": "switcher",
+      "text": "启用 Stability Guard",
+      "help": "关闭后暂停后台诊断。默认开启。",
+      "id": "bEnabled:General",
+      "valueOptions": { "sourceType": "ModSettingBool" }
+    },
+    { "type": "section", "text": "诊断记录" },
+    {
+      "type": "switcher",
+      "text": "监控关键 DLL 加载状态",
+      "help": "记录日志中关注的 DLL 是否已加载；不代表它们存在冲突。默认开启。",
+      "id": "bEnableModuleAudit:Diagnostics",
+      "valueOptions": { "sourceType": "ModSettingBool" }
+    },
+    {
+      "type": "switcher",
+      "text": "记录进程与系统内存",
+      "help": "周期性记录 Private Bytes、Working Set 和系统可用内存。默认开启。",
+      "id": "bEnableMemoryTelemetry:Diagnostics",
+      "valueOptions": { "sourceType": "ModSettingBool" }
+    },
+    {
+      "type": "slider",
+      "text": "日志间隔（秒）",
+      "help": "诊断采样间隔，范围 5–60 秒。默认 10 秒。",
+      "id": "iLogIntervalSeconds:Diagnostics",
+      "valueOptions": { "sourceType": "ModSettingInt", "min": 5, "max": 60, "step": 5 }
+    },
+    { "type": "section", "text": "安全提醒" },
+    {
+      "type": "switcher",
+      "text": "启用高内存提醒",
+      "help": "达到下方阈值时在日志中写入警告；不会终止游戏或清理内存。默认关闭。",
+      "id": "bWarnHighPrivateMemory:Protection",
+      "valueOptions": { "sourceType": "ModSettingBool" }
+    },
+    {
+      "type": "slider",
+      "text": "进程内存提醒阈值（MB）",
+      "help": "Private Bytes 达到该值时记录警告。建议先保持 0（不设阈值），再根据实测调整。",
+      "id": "iPrivateMemoryWarningMB:Protection",
+      "valueOptions": { "sourceType": "ModSettingInt", "min": 0, "max": 30000, "step": 500 }
+    }
+  ]
+}
