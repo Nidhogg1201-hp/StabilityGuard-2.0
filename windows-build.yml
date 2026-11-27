@@ -1,0 +1,52 @@
+name: Windows x64 build
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'StabilityGuard_v1.0/**'
+      - '.github/workflows/windows-build.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build Fallout 4 1.10.163 plugin
+    runs-on: windows-2022
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Configure x64 build
+        run: cmake -S StabilityGuard_v1.0 -B build -A x64
+
+      - name: Compile Release DLL
+        run: cmake --build build --config Release --parallel
+
+      - name: Verify package
+        shell: pwsh
+        run: |
+          $dll = 'build/package/Data/F4SE/Plugins/StabilityGuard.dll'
+          $mcm = 'build/package/Data/MCM/Config/StabilityGuard/config.json'
+          if (!(Test-Path $dll)) { throw "Expected DLL was not produced: $dll" }
+          if (!(Test-Path $mcm)) { throw "Expected MCM config was not staged: $mcm" }
+          $info = Get-Item $dll
+          if ($info.Length -lt 1024) { throw "DLL unexpectedly small ($($info.Length) bytes)" }
+          Write-Host "DLL: $($info.FullName) ($($info.Length) bytes)"
+          Get-FileHash $dll -Algorithm SHA256
+
+      - name: Create MO2 archive
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Compress-Archive -Path 'build/package/Data' -DestinationPath 'dist/StabilityGuard_FO4_1.10.163_F4SE_0.6.23.zip' -Force
+          Get-FileHash 'dist/StabilityGuard_FO4_1.10.163_F4SE_0.6.23.zip' -Algorithm SHA256 | Format-List | Out-String | Set-Content 'dist/SHA256.txt'
+
+      - name: Upload MO2-ready artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: StabilityGuard-MO2-Fallout4-1.10.163
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 30
